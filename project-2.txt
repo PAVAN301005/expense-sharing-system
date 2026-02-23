@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Expense Sharing System</title>
+    <style>
+        /* Same CSS as before */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .content {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .form-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .form-section h3 {
+            color: #34495e;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        .btn:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .member-list {
+            margin-top: 20px;
+        }
+
+        .member-list h4 {
+            color: #34495e;
+            margin-bottom: 10px;
+        }
+
+        .member-item {
+            padding: 8px 12px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            background-color: #f0f0f0;
+        }
+
+        .tab-btn.active {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .debt-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .debt-card {
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            padding: 15px;
+            border-left: 4px solid;
+        }
+
+        .debt-card.owes {
+            border-left-color: #e74c3c;
+        }
+
+        .debt-card p {
+            margin: 5px 0;
+        }
+
+        .debt-amount {
+            font-size: 18px;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .transaction-item {
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #3498db;
+        }
+
+        .transaction-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .transaction-description {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .transaction-details {
+            display: flex;
+            gap: 20px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .balance-summary {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+        }
+
+        .balance-summary.positive {
+            color: #27ae60;
+        }
+
+        .balance-summary.negative {
+            color: #e74c3c;
+        }
+
+        .debt-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .debt-list li {
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            border-left: 3px solid #3498db;
+            font-size: 14px;
+        }
+
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .info-text {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #95a5a6;
+            padding: 40px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- Use more reliable CDN links -->
+    <script src="https://unpkg.com/react@18.2.0/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        // Your existing JavaScript code here (the same as before)
+        const Storage = {
+            getData() {
+                const data = localStorage.getItem('expenseData');
+                if (data) return JSON.parse(data);
+                return { members: [], expenses: [] };
+            },
+
+            saveData(data) {
+                localStorage.setItem('expenseData', JSON.stringify(data));
+            },
+
+            getMembers() {
+                return this.getData().members;
+            },
+
+            addMember(name) {
+                const data = this.getData();
+                
+                const exists = data.members.some(m => 
+                    m.name.toLowerCase() === name.toLowerCase()
+                );
+                
+                if (exists) throw new Error('Member already exists');
+                
+                const newMember = {
+                    id: Date.now().toString(),
+                    name: name.trim()
+                };
+                
+                data.members.push(newMember);
+                this.saveData(data);
+                return newMember;
+            },
+
+            getExpenses() {
+                return this.getData().expenses;
+            },
+
+            addExpense(expenseData) {
+                const data = this.getData();
+                
+                const newExpense = {
+                    id: Date.now().toString(),
+                    ...expenseData,
+                    amount: parseFloat(expenseData.amount),
+                    date: new Date().toISOString()
+                };
+                
+                data.expenses.push(newExpense);
+                this.saveData(data);
+                return newExpense;
+            },
+
+            calculateDebts() {
+                const data = this.getData();
+                const { members, expenses } = data;
+                
+                if (!members.length || !expenses.length) return [];
+
+                const balances = {};
+                members.forEach(m => balances[m.name] = 0);
+
+                expenses.forEach(expense => {
+                    const perPerson = expense.amount / members.length;
+                    balances[expense.paidBy] += expense.amount;
+                    members.forEach(m => balances[m.name] -= perPerson);
+                });
+
+                const debts = [];
+                const debtors = [];
+                const receivers = [];
+
+                Object.entries(balances).forEach(([person, balance]) => {
+                    if (balance < 0) debtors.push({ person, amount: -balance });
+                    else if (balance > 0) receivers.push({ person, amount: balance });
+                });
+
+                debtors.sort((a, b) => b.amount - a.amount);
+                receivers.sort((a, b) => b.amount - a.amount);
+
+                let i = 0, j = 0;
+                while (i < debtors.length && j < receivers.length) {
+                    const debtor = debtors[i];
+                    const receiver = receivers[j];
+                    
+                    const amount = Math.min(debtor.amount, receiver.amount);
+                    
+                    if (amount > 0) {
+                        debts.push({
+                            from: debtor.person,
+                            to: receiver.person,
+                            amount: Math.round(amount * 100) / 100
+                        });
+                    }
+                    
+                    debtor.amount -= amount;
+                    receiver.amount -= amount;
+                    
+                    if (debtor.amount === 0) i++;
+                    if (receiver.amount === 0) j++;
+                }
+
+                return debts;
+            },
+
+            getTransactions() {
+                const data = this.getData();
+                return [...data.expenses].sort((a, b) => 
+                    new Date(b.date) - new Date(a.date)
+                );
+            }
+        };
+
+        function MemberForm({ onAddMember }) {
+            const [name, setName] = React.useState('');
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (name.trim()) {
+                    onAddMember(name);
+                    setName('');
+                }
+            };
+
+            return (
+                <div className="form-section">
+                    <h3>Add Member</h3>
+                    <form onSubmit={handleSubmit}>
+                        <div className="form-group">
+                            <input
+                                type="text"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                placeholder="Enter member name"
+                                required
+                            />
+                        </div>
+                        <button type="submit" className="btn">Add Member</button>
+                    </form>
+                </div>
+            );
+        }
+
+        function MemberList({ members }) {
+            return (
+                <div className="member-list">
+                    <h4>Members ({members.length})</h4>
+                    {members.length === 0 ? (
+                        <div className="member-item">No members added yet</div>
+                    ) : (
+                        members.map(member => (
+                            <div key={member.id} className="member-item">
+                                {member.name}
+                            </div>
+                        ))
+                    )}
+                </div>
+            );
+        }
+
+        function ExpenseForm({ members, onAddExpense }) {
+            const [formData, setFormData] = React.useState({
+                paidBy: '',
+                amount: '',
+                description: ''
+            });
+
+            const handleChange = (e) => {
+                setFormData({
+                    ...formData,
+                    [e.target.name]: e.target.value
+                });
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (formData.paidBy && formData.amount && formData.description) {
+                    onAddExpense(formData);
+                    setFormData({ paidBy: '', amount: '', description: '' });
+                }
+            };
+
+            return (
+                <div className="form-section">
+                    <h3>Add Expense</h3>
+                    <form onSubmit={handleSubmit}>
+                        <div className="form-group">
+                            <label>Paid By:</label>
+                            <select
+                                name="paidBy"
+                                value={formData.paidBy}
+                                onChange={handleChange}
+                                required
+                            >
+                                <option value="">Select member</option>
+                                {members.map(member => (
+                                    <option key={member.id} value={member.name}>
+                                        {member.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="form-group">
+                            <label>Amount ($):</label>
+                            <input
+                                type="number"
+                                name="amount"
+                                value={formData.amount}
+                                onChange={handleChange}
+                                min="0.01"
+                                step="0.01"
+                                required
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label>Description:</label>
+                            <input
+                                type="text"
+                                name="description"
+                                value={formData.description}
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
+
+                        <button 
+                            type="submit" 
+                            className="btn"
+                            disabled={members.length === 0}
+                        >
+                            Add Expense
+                        </button>
+                    </form>
+                </div>
+            );
+        }
+
+        function DebtDashboard({ debts }) {
+            if (debts.length === 0) {
+                return (
+                    <div>
+                        <h3>Debt Dashboard</h3>
+                        <div className="empty-state">
+                            No debts to show. Everyone is settled up!
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div>
+                    <h3>Debt Dashboard</h3>
+                    <p className="info-text">Red = owes</p>
+                    
+                    <div className="debt-grid">
+                        {debts.map((debt, index) => (
+                            <div key={index} className="debt-card owes">
+                                <p>
+                                    <strong>{debt.from}</strong> owes <strong>{debt.to}</strong>
+                                </p>
+                                <p className="debt-amount">${debt.amount.toFixed(2)}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        function TransactionHistory({ transactions }) {
+            if (transactions.length === 0) {
+                return (
+                    <div>
+                        <h3>Transaction History</h3>
+                        <div className="empty-state">No transactions yet</div>
+                    </div>
+                );
+            }
+
+            return (
+                <div>
+                    <h3>Transaction History</h3>
+                    <div>
+                        {transactions.map(transaction => (
+                            <div key={transaction.id} className="transaction-item">
+                                <div className="transaction-header">
+                                    <span>{new Date(transaction.date).toLocaleDateString()}</span>
+                                    <span>{new Date(transaction.date).toLocaleTimeString()}</span>
+                                </div>
+                                <div className="transaction-description">
+                                    {transaction.description}
+                                </div>
+                                <div className="transaction-details">
+                                    <span>Paid by: <strong>{transaction.paidBy}</strong></span>
+                                    <span>Amount: <strong>${transaction.amount.toFixed(2)}</strong></span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        function MemberFilter({ members, debts, expenses }) {
+            const [selectedMember, setSelectedMember] = React.useState('');
+            const [memberDebts, setMemberDebts] = React.useState({ owes: [], receives: [] });
+            const [balance, setBalance] = React.useState(0);
+
+            React.useEffect(() => {
+                if (selectedMember && members.length > 0 && expenses.length > 0) {
+                    let memberBalance = 0;
+                    
+                    expenses.forEach(expense => {
+                        const perPersonShare = expense.amount / members.length;
+                        
+                        if (expense.paidBy === selectedMember) {
+                            memberBalance += expense.amount - perPersonShare;
+                        } else {
+                            memberBalance -= perPersonShare;
+                        }
+                    });
+
+                    setBalance(memberBalance);
+
+                    const owes = debts.filter(debt => debt.from === selectedMember);
+                    const receives = debts.filter(debt => debt.to === selectedMember);
+                    
+                    setMemberDebts({ owes, receives });
+                } else {
+                    setMemberDebts({ owes: [], receives: [] });
+                    setBalance(0);
+                }
+            }, [selectedMember, members, debts, expenses]);
+
+            return (
+                <div>
+                    <h3>Member Filter</h3>
+                    
+                    <select 
+                        className="filter-select"
+                        value={selectedMember}
+                        onChange={(e) => setSelectedMember(e.target.value)}
+                    >
+                        <option value="">Select a member</option>
+                        {members.map(member => (
+                            <option key={member.id} value={member.name}>
+                                {member.name}
+                            </option>
+                        ))}
+                    </select>
+
+                    {selectedMember && (
+                        <div>
+                            <h4>{selectedMember}</h4>
+                            
+                            <div className={`balance-summary ${balance >= 0 ? 'positive' : 'negative'}`}>
+                                Net Balance: ${Math.abs(balance).toFixed(2)} 
+                                {balance >= 0 ? ' (to receive)' : ' (to pay)'}
+                            </div>
+
+                            {memberDebts.owes.length > 0 && (
+                                <div style={{ marginBottom: '15px' }}>
+                                    <h5>Owes to:</h5>
+                                    <ul className="debt-list">
+                                        {memberDebts.owes.map((debt, index) => (
+                                            <li key={index}>
+                                                {debt.to}: <strong>${debt.amount.toFixed(2)}</strong>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+
+                            {memberDebts.receives.length > 0 && (
+                                <div style={{ marginBottom: '15px' }}>
+                                    <h5>Receives from:</h5>
+                                    <ul className="debt-list">
+                                        {memberDebts.receives.map((debt, index) => (
+                                            <li key={index}>
+                                                {debt.from}: <strong>${debt.amount.toFixed(2)}</strong>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+
+                            {memberDebts.owes.length === 0 && memberDebts.receives.length === 0 && (
+                                <p className="info-text">No pending debts for this member.</p>
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function App() {
+            const [members, setMembers] = React.useState([]);
+            const [expenses, setExpenses] = React.useState([]);
+            const [debts, setDebts] = React.useState([]);
+            const [transactions, setTransactions] = React.useState([]);
+            const [activeTab, setActiveTab] = React.useState('dashboard');
+            const [error, setError] = React.useState('');
+
+            const loadData = () => {
+                try {
+                    setMembers(Storage.getMembers());
+                    setExpenses(Storage.getExpenses());
+                    setDebts(Storage.calculateDebts());
+                    setTransactions(Storage.getTransactions());
+                    setError('');
+                } catch (err) {
+                    setError('Failed to load data');
+                }
+            };
+
+            React.useEffect(() => {
+                loadData();
+            }, []);
+
+            const handleAddMember = (name) => {
+                try {
+                    Storage.addMember(name);
+                    loadData();
+                } catch (err) {
+                    setError(err.message);
+                }
+            };
+
+            const handleAddExpense = (expenseData) => {
+                try {
+                    Storage.addExpense(expenseData);
+                    loadData();
+                } catch (err) {
+                    setError('Failed to add expense');
+                }
+            };
+
+            return (
+                <div className="container">
+                    <h1>Expense Sharing System</h1>
+                    <p className="subtitle">Pair-wise owes model with automatic debt cancellation</p>
+
+                    {error && <div className="error-message">{error}</div>}
+
+                    <div className="main-content">
+                        <div className="sidebar">
+                            <MemberForm onAddMember={handleAddMember} />
+                            <MemberList members={members} />
+                            <ExpenseForm 
+                                members={members} 
+                                onAddExpense={handleAddExpense}
+                            />
+                        </div>
+
+                        <div className="content">
+                            <div className="tabs">
+                                <button 
+                                    className={`tab-btn ${activeTab === 'dashboard' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('dashboard')}
+                                >
+                                    Dashboard
+                                </button>
+                                <button 
+                                    className={`tab-btn ${activeTab === 'transactions' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('transactions')}
+                                >
+                                    Transactions
+                                </button>
+                                <button 
+                                    className={`tab-btn ${activeTab === 'filter' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('filter')}
+                                >
+                                    Member Filter
+                                </button>
+                            </div>
+
+                            <div className="tab-content">
+                                {activeTab === 'dashboard' && (
+                                    <DebtDashboard debts={debts} />
+                                )}
+                                {activeTab === 'transactions' && (
+                                    <TransactionHistory transactions={transactions} />
+                                )}
+                                {activeTab === 'filter' && (
+                                    <MemberFilter 
+                                        members={members} 
+                                        debts={debts}
+                                        expenses={expenses}
+                                    />
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot ? ReactDOM.createRoot(document.getElementById('root')) : null;
+        if (root) {
+            root.render(<App />);
+        } else {
+            ReactDOM.render(<App />, document.getElementById('root'));
+        }
+    </script>
+</body>
+</html>
+
+how it works\
